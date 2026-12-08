@@ -1,20 +1,18 @@
-# server.py — Owner: Aya
+# server.py — Owner: Aya (Integrated with logger.py by Member 6)
 # السيرفر: بيقبل clients كتير (thread لكل client) وبيرد على طلباتهم حسب PROTOCOL.md
 # الأوامر: LOGIN, USERS, LIST_FILES, UPLOAD, DOWNLOAD, FILE_OK, FILE_ERROR, RUN, HELP, LOGOUT
 
-import logging
 import re
 import socket
 import threading
 
-from config import HOST, PORT, ENCODING, LOG_FILE, SERVER_FILES_DIR, MAX_UPLOAD_SIZE
+from config import HOST, PORT, SERVER_FILES_DIR, MAX_UPLOAD_SIZE
 from protocol import Connection, ProtocolError, parse_message, build_message
 from file_utils import (ensure_folders, is_valid_filename, is_valid_sha256,
                         safe_path, sha256_of_file, list_server_files)
 from file_transfer import send_file, receive_verified, TransferError
 from commands import run_command
-
-log = logging.getLogger("server")
+from logger import setup_logger, log_info, log_warning, log_error
 
 # ---------- الحالة المشتركة بين كل الـ threads ----------
 clients = {}                      # {username: Connection} للمتصلين دلوقتي
@@ -53,18 +51,6 @@ class Session:
         return f"{self.username or '-'}@{self.addr[0]}:{self.addr[1]}"
 
 
-def setup_logging():
-    """اللوج بيتكتب في server.log وبيظهر على الشاشة."""
-    logging.basicConfig(
-        level=logging.INFO,
-        format="%(asctime)s [%(levelname)s] %(message)s",
-        handlers=[
-            logging.FileHandler(LOG_FILE, encoding=ENCODING),
-            logging.StreamHandler(),
-        ],
-    )
-
-
 def error(code, text):
     return build_message("ERROR", code, text)
 
@@ -85,11 +71,11 @@ def handle_login(session, requested):
         return error("ALREADY_LOGGED_IN", f"Already logged in as {session.username}")
 
     if not requested:
-        log.warning("Login failed from %s - empty username", session.who)
+        log_warning("Login failed from %s - empty username", session.who)
         return error("BAD_USERNAME", "Username cannot be empty")
 
     if not USERNAME_RE.fullmatch(requested):
-        log.warning("Login failed from %s - invalid username", session.who)
+        log_warning("Login failed from %s - invalid username", session.who)
         return error("BAD_USERNAME", "Use 1-20 characters: letters, digits, _ or -")
 
     # الفحص والتسجيل في نفس الـ lock: عشان اتنين بنفس الاسم ما يعدّوش مع بعض
@@ -99,17 +85,17 @@ def handle_login(session, requested):
             clients[requested] = session.conn
 
     if taken:
-        log.warning("Login failed from %s - username '%s' already in use", session.who, requested)
+        log_warning("Login failed from %s - username '%s' already in use", session.who, requested)
         return error("USERNAME_TAKEN", "Username already in use")
 
     session.username = requested
-    log.info("Login OK: %s", session.who)
+    log_info("Login OK: %s", session.who)
     return build_message("OK", f"Welcome {requested}")
 
 
 def handle_list_files(session):
     files = list_server_files()
-    log.info("LIST_FILES by %s (%d files)", session.who, len(files))
+    log_info("LIST_FILES by %s (%d files)", session.who, len(files))
     return build_message("FILES", ",".join(f"{name}:{size}" for name, size in files))
 
 
@@ -120,15 +106,15 @@ def handle_upload(session, args):
 
     # فحص الطلب كله قبل ما نبعت READY (الـ client لسه ما بعتش أي bytes)
     if not is_valid_filename(name):
-        log.warning("Upload rejected from %s - bad filename %r", session.who, name[:50])
+        log_warning("Upload rejected from %s - bad filename %r", session.who, name[:50])
         return error("BAD_FILENAME", "Invalid file name"), False
 
     if not SIZE_RE.fullmatch(size_text) or int(size_text) > MAX_UPLOAD_SIZE:
-        log.warning("Upload rejected from %s - bad size %r for %s", session.who, size_text[:20], name)
+        log_warning("Upload rejected from %s - bad size %r for %s", session.who, size_text[:20], name)
         return error("BAD_SIZE", f"Size must be a number up to {MAX_UPLOAD_SIZE} bytes"), False
 
     if not is_valid_sha256(expected_hash):
-        log.warning("Upload rejected from %s - bad hash for %s", session.who, name)
+        log_warning("Upload rejected from %s - bad hash for %s", session.who, name)
         return error("BAD_HASH", "SHA-256 must be 64 lowercase hex characters"), False
 
     size = int(size_text)
@@ -138,22 +124,22 @@ def handle_upload(session, args):
         return error("BAD_FILENAME", "Invalid file name"), False
 
     conn.send_line("OK|READY")
-    log.info("Upload started: %s -> %s (%d bytes)", session.who, name, size)
+    log_info("Upload started: %s -> %s (%d bytes)", session.who, name, size)
 
     try:
         # يستقبل الملف، يحسب SHA-256، ويقارنه بالـ hash اللي الـ client بعته
         match, actual = receive_verified(conn, dest, size, expected_hash)
     except TransferError as e:
         # الاتصال اتقطع في النص: الملف الناقص اتمسح، ونقفل الاتصال ده بس
-        log.error("Upload failed %s %s: %s", session.who, name, e)
+        log_error("Upload failed %s %s: %s", session.who, name, e)
         return None, True
 
     if match:
-        log.info("Upload OK: %s %s (%d bytes) sha256=%s", session.who, name, size, actual)
+        log_info("Upload OK: %s %s (%d bytes) sha256=%s", session.who, name, size, actual)
         return build_message("FILE_OK", name, actual), False
 
     # الـ hash مختلف: الملف اتمسح ومش بنعتبر النقل نجح
-    log.warning("Upload INTEGRITY ERROR: %s %s expected=%s actual=%s",
+    log_warning("Upload INTEGRITY ERROR: %s %s expected=%s actual=%s",
                 session.who, name, expected_hash, actual)
     return build_message("FILE_ERROR", name, expected_hash, actual), False
 
@@ -161,7 +147,7 @@ def handle_upload(session, args):
 def handle_download(session, name):
     """DOWNLOAD|filename -> FILE|name|size|sha256 -> [bytes] (والـ client بعدها يبعت FILE_OK/FILE_ERROR)"""
     if not is_valid_filename(name):
-        log.warning("Download rejected from %s - bad filename %r", session.who, name[:50])
+        log_warning("Download rejected from %s - bad filename %r", session.who, name[:50])
         return error("BAD_FILENAME", "Invalid file name"), False
 
     try:
@@ -170,23 +156,23 @@ def handle_download(session, name):
         return error("BAD_FILENAME", "Invalid file name"), False
 
     if not path.is_file():
-        log.warning("Download failed for %s - file not found: %s", session.who, name)
+        log_warning("Download failed for %s - file not found: %s", session.who, name)
         return error("FILE_NOT_FOUND", name), False
 
     try:
         size = path.stat().st_size
         digest = sha256_of_file(path)        # السيرفر (الـ sender) بيحسب الـ hash قبل الإرسال
     except OSError as e:
-        log.error("Download failed for %s - cannot read %s: %s", session.who, name, e)
+        log_error("Download failed for %s - cannot read %s: %s", session.who, name, e)
         return error("INTERNAL_ERROR", "Cannot read the file"), False
 
     session.conn.send_line(build_message("FILE", name, size, digest))
-    log.info("Download started: %s <- %s (%d bytes) sha256=%s", session.who, name, size, digest)
+    log_info("Download started: %s <- %s (%d bytes) sha256=%s", session.who, name, size, digest)
 
     try:
         send_file(session.conn, path)
     except TransferError as e:
-        log.error("Download failed %s %s: %s", session.who, name, e)
+        log_error("Download failed %s %s: %s", session.who, name, e)
         return None, True
 
     return None, False        # None = الرد اتبعت بالفعل (سطر FILE + الـ bytes)
@@ -195,13 +181,13 @@ def handle_download(session, name):
 def handle_run(session, requested):
     """RUN|command: بينفّذ أمر من الـ allow-list في commands.py بس، وأي حاجة تانية بتترفض."""
     name = requested.strip().upper()
-    log.info("RUN %r requested by %s", name[:30], session.who)
+    log_info("RUN %r requested by %s", name[:30], session.who)
     try:
         output = run_command(name)
     except ValueError:
-        log.warning("RUN %r rejected (not in allow-list) from %s", name[:30], session.who)
+        log_warning("RUN %r rejected (not in allow-list) from %s", name[:30], session.who)
         return error("UNSUPPORTED_COMMAND", "Command is not supported")
-    log.info("RUN %s executed for %s", name, session.who)
+    log_info("RUN %s executed for %s", name, session.who)
     return build_message("OK", output)
 
 
@@ -237,9 +223,9 @@ def process_request(session, command, args):
     if command in ("FILE_OK", "FILE_ERROR"):
         # تقرير الـ client بعد التحميل: هل الـ hash اللي حسبه اتطابق؟
         if command == "FILE_OK":
-            log.info("Download verified by client: %s %r (hashes match)", session.who, args[0][:50])
+            log_info("Download verified by client: %s %r (hashes match)", session.who, args[0][:50])
         else:
-            log.warning("Download INTEGRITY ERROR reported by client: %s %r", session.who, args[0][:50])
+            log_warning("Download INTEGRITY ERROR reported by client: %s %r", session.who, args[0][:50])
         return build_message("OK", "ACK"), False
 
     if command == "RUN":
@@ -258,7 +244,7 @@ def process_request(session, command, args):
 def handle_client(sock, addr):
     conn = Connection(sock)
     session = Session(conn, addr)
-    log.info("Client connected: %s:%s", addr[0], addr[1])
+    log_info("Client connected: %s:%s", addr[0], addr[1])
     try:
         while True:
             try:
@@ -275,9 +261,9 @@ def handle_client(sock, addr):
             command, args = parse_message(line)
             try:
                 reply, close_now = process_request(session, command, args)
-            except Exception:
+            except Exception as e:
                 # أي خطأ غير متوقع: نرد بـ error ونكمّل، السيرفر ما يقعش
-                log.exception("Unexpected error while handling %r from %s", command, session.who)
+                log_error("Unexpected error while handling %r from %s: %s", command, session.who, e)
                 reply, close_now = error("INTERNAL_ERROR", "Server error"), False
 
             if reply is not None:
@@ -285,7 +271,7 @@ def handle_client(sock, addr):
             if close_now:
                 break
     except OSError as e:                               # الاتصال اتقطع فجأة
-        log.warning("Connection error with %s - %s", session.who, e)
+        log_warning("Connection error with %s - %s", session.who, e)
     finally:
         remove_client(session)                         # بيتنفّذ دايماً مهما حصل
 
@@ -296,12 +282,12 @@ def remove_client(session):
             if clients.get(session.username) is session.conn:
                 del clients[session.username]
     session.conn.close()
-    log.info("Client disconnected: %s", session.who)
+    log_info("Client disconnected: %s", session.who)
 
 
 # ---------- التشغيل ----------
 def main():
-    setup_logging()
+    setup_logger()
     ensure_folders()
 
     server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -309,13 +295,13 @@ def main():
     try:
         server.bind((HOST, PORT))
     except OSError as e:
-        log.error("Cannot bind to %s:%s - %s", HOST, PORT, e)
+        log_error("Cannot bind to %s:%s - %s", HOST, PORT, e)
         server.close()
         return
     server.listen()
     server.settimeout(1.0)     # عشان Ctrl+C يشتغل على Windows وإحنا مستنيين accept()
 
-    log.info("Server started on %s:%s (files folder: %s)", HOST, PORT, SERVER_FILES_DIR)
+    log_info("Server started on %s:%s (files folder: %s)", HOST, PORT, SERVER_FILES_DIR)
     print(f"Server listening on port {PORT}")
     print(f"Clients on the network should connect to: {get_local_ip()}:{PORT}")
 
@@ -332,7 +318,7 @@ def main():
                 daemon=True,
             ).start()
     except KeyboardInterrupt:
-        log.info("Server shutting down")
+        log_info("Server shutting down")
     finally:
         server.close()
 
