@@ -3,7 +3,7 @@ from config import LOG_FILE, ENCODING
 
 
 def setup_logger(name: str = "ct_project", level: int = logging.INFO) -> logging.Logger:
-    """إعداد logger يكتب على ملف server.log وعلى الشاشة بدون تكرار الـ handlers."""
+
     logger = logging.getLogger(name)
     logger.setLevel(level)
     logger.propagate = False

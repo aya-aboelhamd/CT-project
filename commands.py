@@ -9,7 +9,7 @@ ALLOWED_COMMANDS = {"TIME", "HOSTNAME", "SERVER_INFO", "LIST_FILES"}
 
 
 def run_command(command_name):
-    """تنفيذ أمر مسموح به فقط على السيرفر وإرجاع نتيجته كنص."""
+    
     cmd = (command_name or "").strip().upper()
 
     if cmd not in ALLOWED_COMMANDS:

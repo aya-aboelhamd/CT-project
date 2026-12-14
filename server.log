@@ -1,0 +1,28 @@
+2026-12-15 00:50:50 | INFO | Server started on 0.0.0.0:5000 (files folder: C:\Users\Zbook\Downloads\CT Project\CT-project\server_files)
+2026-12-15 00:51:11 | INFO | Client connected: 127.0.0.1:52611
+2026-12-15 00:51:14 | INFO | Login OK: menna@127.0.0.1:52611
+2026-12-15 00:51:57 | INFO | CHAT public from menna@127.0.0.1:52611 to 0 user(s): "hello friends "
+2026-12-15 00:52:05 | INFO | Client connected: 127.0.0.1:55816
+2026-12-15 00:52:08 | INFO | Login OK: Aya@127.0.0.1:55816
+2026-12-15 00:52:27 | INFO | CHAT public from menna@127.0.0.1:52611 to 1 user(s): "hello friends "
+2026-12-15 00:52:56 | INFO | Upload started: Aya@127.0.0.1:55816 -> Lecture_1.pdf (2626259 bytes)
+2026-12-15 00:52:57 | INFO | Upload OK: Aya@127.0.0.1:55816 Lecture_1.pdf (2626259 bytes) sha256=ff969c9c301925deace29f2aae9a326e9c06d99bcfbf1263b47577ef44858478
+2026-12-15 00:53:18 | INFO | LIST_FILES by Aya@127.0.0.1:55816 (2 files)
+2026-12-15 00:53:29 | INFO | LIST_FILES by menna@127.0.0.1:52611 (2 files)
+2026-12-15 00:53:54 | INFO | PM menna@127.0.0.1:52611 -> Aya (4 chars)
+2026-12-15 00:55:38 | WARNING | Download failed for menna@127.0.0.1:52611 - file not found: menna.pdf
+2026-12-15 00:56:05 | INFO | LIST_FILES by menna@127.0.0.1:52611 (2 files)
+2026-12-15 00:56:16 | INFO | Download started: menna@127.0.0.1:52611 <- lecture_1.pdf (2626259 bytes) sha256=ff969c9c301925deace29f2aae9a326e9c06d99bcfbf1263b47577ef44858478
+2026-12-15 00:56:16 | INFO | Download verified by client: menna@127.0.0.1:52611 'lecture_1.pdf' (hashes match)
+2026-12-15 00:56:20 | INFO | LIST_FILES by menna@127.0.0.1:52611 (2 files)
+2026-12-15 00:58:19 | INFO | LIST_FILES by Aya@127.0.0.1:55816 (2 files)
+2026-12-15 01:01:12 | INFO | Upload started: Aya@127.0.0.1:55816 -> aya_s_file.txt (27 bytes)
+2026-12-15 01:01:12 | INFO | Upload OK: Aya@127.0.0.1:55816 aya_s_file.txt (27 bytes) sha256=52371b26d89aa46ce4320fcf4a3358c4d3f5c629324e079619a4288e983bcb00
+2026-12-15 01:01:31 | INFO | LIST_FILES by menna@127.0.0.1:52611 (3 files)
+2026-12-15 01:01:47 | WARNING | Download rejected from Aya@127.0.0.1:55816 - bad filename "aya's file.txt"
+2026-12-15 01:02:20 | INFO | Download started: Aya@127.0.0.1:55816 <- aya_s_file.txt (27 bytes) sha256=52371b26d89aa46ce4320fcf4a3358c4d3f5c629324e079619a4288e983bcb00
+2026-12-15 01:02:20 | INFO | Download verified by client: Aya@127.0.0.1:55816 'aya_s_file.txt' (hashes match)
+2026-12-15 01:07:26 | INFO | LIST_FILES by Aya@127.0.0.1:55816 (3 files)
+2026-12-15 01:18:27 | INFO | Download started: menna@127.0.0.1:52611 <- aya_s_file.txt (27 bytes) sha256=52371b26d89aa46ce4320fcf4a3358c4d3f5c629324e079619a4288e983bcb00
+2026-12-15 01:18:27 | INFO | Download verified by client: menna@127.0.0.1:52611 'aya_s_file.txt' (hashes match)
+2026-12-15 01:38:19 | INFO | TEST_EVENT_RUN_TIME_CHECK

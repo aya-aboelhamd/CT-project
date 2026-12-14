@@ -1,3 +1,5 @@
+import threading
+
 from config import ENCODING
 
 DELIMITER = "|"
@@ -17,17 +19,31 @@ class Connection:
     def __init__(self, sock):
         self.sock = sock
         self._buffer = b""
+        self.send_lock = threading.RLock()
 
     def send_line(self, text):
-        text = text.replace("\r", " ").replace("\n", " ")
-        self.sock.sendall((text + "\n").encode(ENCODING))
+        text = text.replace("\\r", " ").replace("\\n", " ")
+        with self.send_lock:
+            self.sock.sendall((text + "\\n").encode(ENCODING))
 
     def send_bytes(self, data):
-        self.sock.sendall(data)
+        with self.send_lock:
+            self.sock.sendall(data)
+
+    def try_send_line(self, text, timeout=5):
+        if not self.send_lock.acquire(timeout=timeout):
+            return False
+        try:
+            self.send_line(text)
+            return True
+        except OSError:
+            return False
+        finally:
+            self.send_lock.release()
 
     def recv_line(self, max_len=MAX_LINE):
         while True:
-            newline_index = self._buffer.find(b"\n")
+            newline_index = self._buffer.find(b"\\n")
 
             if newline_index != -1:
                 if newline_index > max_len:
@@ -37,7 +53,7 @@ class Connection:
                 self._buffer = self._buffer[newline_index + 1:]
 
                 try:
-                    return line.rstrip(b"\r").decode(ENCODING)
+                    return line.rstrip(b"\\r").decode(ENCODING)
                 except UnicodeDecodeError as e:
                     raise ProtocolError("BAD_ENCODING") from e
 
@@ -93,5 +109,4 @@ def parse_message(line):
         return "", []
 
     parts = line.split(DELIMITER)
-
     return parts[0].upper(), parts[1:]
