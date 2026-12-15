@@ -26,8 +26,8 @@ DOWNLOADS_DIR = str(cfg("DOWNLOADS_DIR", default=os.path.join(BASE_DIR, "downloa
 ENCODING = cfg("ENCODING", default="utf-8")
 CHUNK_SIZE = max(int(cfg("CHUNK_SIZE", "BUFFER_SIZE", default=65536)), 4096)
 CONNECT_TIMEOUT = 5
-REPLY_TIMEOUT = 15
-TRANSFER_TIMEOUT = 300
+REPLY_TIMEOUT = 15          # seconds to wait for a normal reply
+TRANSFER_TIMEOUT = 30      # seconds to wait for a file operation
 MAX_LINE = 64 * 1024
 
 HELP_TEXT = """
