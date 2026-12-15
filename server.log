@@ -1,28 +1,25 @@
-2026-12-15 00:50:50 | INFO | Server started on 0.0.0.0:5000 (files folder: C:\Users\Zbook\Downloads\CT Project\CT-project\server_files)
-2026-12-15 00:51:11 | INFO | Client connected: 127.0.0.1:52611
-2026-12-15 00:51:14 | INFO | Login OK: menna@127.0.0.1:52611
-2026-12-15 00:51:57 | INFO | CHAT public from menna@127.0.0.1:52611 to 0 user(s): "hello friends "
-2026-12-15 00:52:05 | INFO | Client connected: 127.0.0.1:55816
-2026-12-15 00:52:08 | INFO | Login OK: Aya@127.0.0.1:55816
-2026-12-15 00:52:27 | INFO | CHAT public from menna@127.0.0.1:52611 to 1 user(s): "hello friends "
-2026-12-15 00:52:56 | INFO | Upload started: Aya@127.0.0.1:55816 -> Lecture_1.pdf (2626259 bytes)
-2026-12-15 00:52:57 | INFO | Upload OK: Aya@127.0.0.1:55816 Lecture_1.pdf (2626259 bytes) sha256=ff969c9c301925deace29f2aae9a326e9c06d99bcfbf1263b47577ef44858478
-2026-12-15 00:53:18 | INFO | LIST_FILES by Aya@127.0.0.1:55816 (2 files)
-2026-12-15 00:53:29 | INFO | LIST_FILES by menna@127.0.0.1:52611 (2 files)
-2026-12-15 00:53:54 | INFO | PM menna@127.0.0.1:52611 -> Aya (4 chars)
-2026-12-15 00:55:38 | WARNING | Download failed for menna@127.0.0.1:52611 - file not found: menna.pdf
-2026-12-15 00:56:05 | INFO | LIST_FILES by menna@127.0.0.1:52611 (2 files)
-2026-12-15 00:56:16 | INFO | Download started: menna@127.0.0.1:52611 <- lecture_1.pdf (2626259 bytes) sha256=ff969c9c301925deace29f2aae9a326e9c06d99bcfbf1263b47577ef44858478
-2026-12-15 00:56:16 | INFO | Download verified by client: menna@127.0.0.1:52611 'lecture_1.pdf' (hashes match)
-2026-12-15 00:56:20 | INFO | LIST_FILES by menna@127.0.0.1:52611 (2 files)
-2026-12-15 00:58:19 | INFO | LIST_FILES by Aya@127.0.0.1:55816 (2 files)
-2026-12-15 01:01:12 | INFO | Upload started: Aya@127.0.0.1:55816 -> aya_s_file.txt (27 bytes)
-2026-12-15 01:01:12 | INFO | Upload OK: Aya@127.0.0.1:55816 aya_s_file.txt (27 bytes) sha256=52371b26d89aa46ce4320fcf4a3358c4d3f5c629324e079619a4288e983bcb00
-2026-12-15 01:01:31 | INFO | LIST_FILES by menna@127.0.0.1:52611 (3 files)
-2026-12-15 01:01:47 | WARNING | Download rejected from Aya@127.0.0.1:55816 - bad filename "aya's file.txt"
-2026-12-15 01:02:20 | INFO | Download started: Aya@127.0.0.1:55816 <- aya_s_file.txt (27 bytes) sha256=52371b26d89aa46ce4320fcf4a3358c4d3f5c629324e079619a4288e983bcb00
-2026-12-15 01:02:20 | INFO | Download verified by client: Aya@127.0.0.1:55816 'aya_s_file.txt' (hashes match)
-2026-12-15 01:07:26 | INFO | LIST_FILES by Aya@127.0.0.1:55816 (3 files)
-2026-12-15 01:18:27 | INFO | Download started: menna@127.0.0.1:52611 <- aya_s_file.txt (27 bytes) sha256=52371b26d89aa46ce4320fcf4a3358c4d3f5c629324e079619a4288e983bcb00
-2026-12-15 01:18:27 | INFO | Download verified by client: menna@127.0.0.1:52611 'aya_s_file.txt' (hashes match)
-2026-12-15 01:38:19 | INFO | TEST_EVENT_RUN_TIME_CHECK
+2026-12-15 02:46:44 | INFO | Server started on 0.0.0.0:5000 (files folder: C:\Users\pppppp\OneDrive\Desktop\next14.clone\CT-project\server_files)
+2026-12-15 02:47:02 | INFO | Client connected: 127.0.0.1:59436
+2026-12-15 02:47:15 | INFO | Client connected: 127.0.0.1:59439
+2026-12-15 02:47:25 | INFO | Client connected: 127.0.0.1:62839
+2026-12-15 02:47:30 | INFO | Login OK: Aya@127.0.0.1:59436
+2026-12-15 02:47:38 | INFO | Login OK: Sara@127.0.0.1:59439
+2026-12-15 02:47:43 | INFO | Login OK: menna@127.0.0.1:62839
+2026-12-15 02:48:09 | INFO | LIST_FILES by Aya@127.0.0.1:59436 (1 files)
+2026-12-15 02:48:18 | INFO | RUN 'TIME' requested by Aya@127.0.0.1:59436
+2026-12-15 02:48:18 | INFO | RUN TIME executed for Aya@127.0.0.1:59436
+2026-12-15 02:48:37 | INFO | CHAT public from Aya@127.0.0.1:59436 to 2 user(s): Hello team
+2026-12-15 02:48:45 | INFO | PM Aya@127.0.0.1:59436 -> menna (11 chars)
+2026-12-15 02:51:02 | INFO | Upload started: Aya@127.0.0.1:59436 -> Aya1test.txt (0 bytes)
+2026-12-15 02:51:02 | INFO | Upload OK: Aya@127.0.0.1:59436 Aya1test.txt (0 bytes) sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+2026-12-15 02:51:46 | INFO | LIST_FILES by menna@127.0.0.1:62839 (2 files)
+2026-12-15 02:52:00 | INFO | Download started: menna@127.0.0.1:62839 <- Aya1test.txt (0 bytes) sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+2026-12-15 02:52:00 | INFO | Download verified by client: menna@127.0.0.1:62839 'Aya1test.txt' (hashes match)
+2026-12-15 02:54:49 | INFO | Download started: Sara@127.0.0.1:59439 <- Aya1test.txt (0 bytes) sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+2026-12-15 02:54:49 | INFO | Download verified by client: Sara@127.0.0.1:59439 'Aya1test.txt' (hashes match)
+2026-12-15 02:55:59 | WARNING | Connection error with Sara@127.0.0.1:59439 - [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-12-15 02:55:59 | INFO | Client disconnected: Sara@127.0.0.1:59439
+2026-12-15 02:56:02 | WARNING | Connection error with menna@127.0.0.1:62839 - [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-12-15 02:56:02 | INFO | Client disconnected: menna@127.0.0.1:62839
+2026-12-15 02:56:05 | WARNING | Connection error with Aya@127.0.0.1:59436 - [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-12-15 02:56:05 | INFO | Client disconnected: Aya@127.0.0.1:59436

@@ -294,7 +294,7 @@ To run the available automated tests, execute the following command from the pro
 python -m unittest discover -s tests -v
 ```
 
-The tests cover the features included in the test suite. Additional manual testing is still needed for multiple simultaneous clients, chat, file transfers, SHA-256 verification, and LAN connections.
+The automated suite includes configuration, approved-command, logging, and TCP protocol-framing tests (including newline delimiters, fragmented messages, buffered file bytes, oversized lines, and clean disconnects). Run the live server/client demo separately to verify multi-client behavior, chat, file transfers, SHA-256 verification, and LAN connections.
 
 ## 13. Scope and Limitations
 

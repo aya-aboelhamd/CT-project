@@ -22,9 +22,9 @@ class Connection:
         self.send_lock = threading.RLock()
 
     def send_line(self, text):
-        text = text.replace("\\r", " ").replace("\\n", " ")
+        text = text.replace("\r", " ").replace("\n", " ")
         with self.send_lock:
-            self.sock.sendall((text + "\\n").encode(ENCODING))
+            self.sock.sendall((text + "\n").encode(ENCODING))
 
     def send_bytes(self, data):
         with self.send_lock:
@@ -43,7 +43,7 @@ class Connection:
 
     def recv_line(self, max_len=MAX_LINE):
         while True:
-            newline_index = self._buffer.find(b"\\n")
+            newline_index = self._buffer.find(b"\n")
 
             if newline_index != -1:
                 if newline_index > max_len:
@@ -53,7 +53,7 @@ class Connection:
                 self._buffer = self._buffer[newline_index + 1:]
 
                 try:
-                    return line.rstrip(b"\\r").decode(ENCODING)
+                    return line.rstrip(b"\r").decode(ENCODING)
                 except UnicodeDecodeError as e:
                     raise ProtocolError("BAD_ENCODING") from e
 
